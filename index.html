@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Поиск Коктейлей - TheCocktailDB</title>
+    <style>
+        /* Базовые стили для красоты */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 { color: #333; }
+
+        .search-box {
+            margin-bottom: 30px;
+        }
+
+        input {
+            padding: 10px;
+            width: 250px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: #ff6b81;
+        }
+
+        /* Сетка для вывода коктейлей */
+        #cocktail-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .cocktail-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 15px;
+            text-align: center;
+        }
+
+        .cocktail-card img {
+            width: 100%;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .cocktail-card h3 {
+            margin: 10px 0;
+            color: #2f3542;
+        }
+
+        .category {
+            font-size: 0.9em;
+            color: #747d8c;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Поиск Коктейлей 🍹</h1>
+
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Например: Margarita...">
+        <button onclick="searchCocktails()">Найти</button>
+    </div>
+
+    <div id="cocktail-container">
+        </div>
+
+    <script>
+        // Функция для получения данных из API
+        async function searchCocktails() {
+            const query = document.getElementById('searchInput').value;
+            const container = document.getElementById('cocktail-container');
+            
+            if (!query) {
+                alert("Пожалуйста, введите название коктейля");
+                return;
+            }
+
+            // Очищаем контейнер перед новым поиском
+            container.innerHTML = "Загрузка...";
+
+            try {
+                // Выполняем запрос к API TheCocktailDB
+                const response = await fetch(`https://www.thecocktaildb.com/api/json/v1/1/search.php?s=${query}`);
+                const data = await response.json();
+
+                displayResults(data.drinks);
+            } catch (error) {
+                console.error("Ошибка при получении данных:", error);
+                container.innerHTML = "Произошла ошибка при загрузке данных.";
+            }
+        }
+
+        // Функция для отображения данных на странице
+        function displayResults(drinks) {
+            const container = document.getElementById('cocktail-container');
+            container.innerHTML = ""; // Очищаем текст "Загрузка"
+
+            if (!drinks) {
+                container.innerHTML = "Ничего не найдено. Попробуйте другое название (на английском).";
+                return;
+            }
+
+            drinks.forEach(drink => {
+                const card = document.createElement('div');
+                card.className = 'cocktail-card';
+
+                card.innerHTML = `
+                    <img src="${drink.strDrinkThumb}" alt="${drink.strDrink}">
+                    <h3>${drink.strDrink}</h3>
+                    <p class="category">${drink.strCategory} | ${drink.strAlcoholic}</p>
+                    <p style="font-size: 0.8em; text-align: left;">
+                        <strong>Инструкция:</strong><br>
+                        ${drink.strInstructions.substring(0, 100)}...
+                    </p>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Позволяет нажимать Enter для поиска
+        document.getElementById('searchInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                searchCocktails();
+            }
+        });
+    </script>
+</body>
+</html>
